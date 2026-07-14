@@ -8,14 +8,22 @@ A simple Python CLI tool that validates Git commit messages and branch names aga
 git clone <repo-url>
 cd glitter
 uv sync
+uv tool install .
+```
+
+This installs `glitter` as a global command.
+
+To uninstall:
+```bash
+uv tool uninstall glitter
 ```
 
 ## Usage
 
-Run from the root of a Git repository:
+Run from the root of any Git repository:
 
 ```bash
-uv run python src/main.py
+glitter
 ```
 
 This will check:
