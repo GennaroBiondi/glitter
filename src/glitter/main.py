@@ -1,8 +1,8 @@
 from rich.console import Console
 from pygit2.enums import SortMode
 from pygit2 import Repository
-from commit import Commit, InvalidCommit
-from branch import Branch, InvalidBranch
+from glitter.commit import Commit, InvalidCommit
+from glitter.branch import Branch, InvalidBranch
 
 console = Console()
 
