@@ -1,9 +1,8 @@
 from rich.console import Console
 from pygit2.enums import SortMode
-from pygit2 import Branch, Repository
-from pygit2.repository import Repository
-from commit import *
-from branch import *
+from pygit2 import Repository
+from commit import Commit, InvalidCommit
+from branch import Branch, InvalidBranch
 
 console = Console()
 
@@ -12,7 +11,6 @@ def check_commits(repo: Repository):
     branches_valid = True
 
     commits = repo.walk(repo.head.target, SortMode.TOPOLOGICAL)
-    branches = repo.branches
 
     for commit in commits:
         commit_msg = commit.message.strip()
@@ -25,23 +23,22 @@ def check_commits(repo: Repository):
             console.print(f"    [yellow]{error.error_type}: {error.reason}[/yellow]")
 
     if commits_valid:
-        console.print("[green]No warnings found for the commits!")
+        console.print("[green]All commits follow conventional commits specs![/green]")
 
-    for branch in branches:
-        branch_name = branch.strip()
+    for branch_name in repo.branches:
         console.print(f"[purple]Checking Branch '{branch_name}':[/purple]")
         try:
             Branch(branch_name)
         except InvalidBranch as error:
             branches_valid = False
-            console.print("  [yellow][bold]Warning[/bold]: Branch doesn't respect conventional commits specs:[/yellow]")
+            console.print("  [yellow][bold]Warning[/bold]: Branch doesn't respect conventional branch specs:[/yellow]")
             console.print(f"    [yellow]{error.error_type}: {error.reason}[/yellow]")
 
     if branches_valid:
-        console.print("[green]No warnings found for the branches!")
+        console.print("[green]All branches follow conventional branch specs![/green]")
 
 def main():
-    repo = Repository(".git")
+    repo = Repository(".")
     check_commits(repo)
 
 if __name__ == "__main__":
