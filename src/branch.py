@@ -5,7 +5,7 @@ class BranchInvalidReason(Enum):
     NO_TYPE = "No type found in branch name!"
     INVALID_TYPE = "Invalid type found in branch name!"
     NO_DESCRIPTION = "No description found in branch name!"
-    NO_SEPARATOR = "No '/' Separator found in branch name!"
+    NO_SEPARATOR = "No '/' separator found in branch name!"
 
 class InvalidBranch(Exception):
     error_type: BranchInvalidReason
@@ -17,29 +17,42 @@ class InvalidBranch(Exception):
         super().__init__(self.error_type.name + ": " + self.reason)
 
 class BranchType(Enum):
-    FIX = "fix" or "bugfix"
+    FIX = "fix"
+    BUGFIX = "bugfix"
     HOTFIX = "hotfix"
-    FEAT = "feat" or "feature"
+    FEAT = "feat"
+    FEATURE = "feature"
     RELEASE = "release"
     CHORE = "chore"
-    AI = "ai" or "claude" or "codex" or "copilot" or "cursor"
-    TRUNK = "main" or "master" or "develop"
+    AI = "ai"
+    CLAUDE = "claude"
+    CODEX = "codex"
+    COPILOT = "copilot"
+    CURSOR = "cursor"
+
+    TRUNK = "main"
+    MASTER = "master"
+    DEVELOP = "develop"
 
     @classmethod
     def from_str(cls, s: str) -> "BranchType":
         try:
             return cls(s)
         except ValueError:
-          raise ValueError(f"Invalid Commit Type: {s!r}")
+            raise ValueError(f"Invalid Branch Type: {s!r}")
 
-class Commit:
+    @property
+    def is_trunk(self) -> bool:
+        return self in (BranchType.TRUNK, BranchType.MASTER, BranchType.DEVELOP)
+
+class Branch:
     branch_type: BranchType
     description: str
     raw_name: str
 
     def __init__(self, raw_name: str) -> None:
-        if raw_name == "main" or raw_name == "develop" or raw_name == "master":
-            self.branch_type = BranchType.TRUNK
+        if raw_name in ("main", "master", "develop"):
+            self.branch_type = BranchType(raw_name)
             self.description = ""
             self.raw_name = raw_name
             return
@@ -60,7 +73,7 @@ class Commit:
 
         try:
             self.branch_type = BranchType.from_str(branch_type_str)
-        except:
+        except ValueError:
             raise InvalidBranch(BranchInvalidReason.INVALID_TYPE)
 
         branch_desc_str: str = raw_name[slash_separator_index + 1:]
