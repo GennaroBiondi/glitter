@@ -1,7 +1,8 @@
 from enum import Enum
 
 class CommitInvalidReason(Enum):
-    FOUND_UPPERCASE = "Found uppercase character in commit!"
+    FOUND_UPPERCASE_IN_TYPE = "Found uppercase character in commit type!"
+    FOUND_UPPERCASE_IN_SCOPE = "Found uppercase character in commit scope!"
     NO_TYPE = "No type found in commit!"
     NO_DESCRIPTION = "No description found in commit!"
 
@@ -40,12 +41,11 @@ class Commit:
     raw_name: str
 
     def __init__(self, raw_name: str) -> None:
-        if any(c.isupper() for c in raw_name):
-            raise InvalidCommit(CommitInvalidReason.FOUND_UPPERCASE)
-
         self.raw_name = raw_name
         
-        end_commit_type: int = raw_name.find('(') or raw_name.find(':')
+        paren_idx = raw_name.find('(')
+        colon_idx = raw_name.find(':')
+        end_commit_type = paren_idx if paren_idx != -1 else colon_idx
         commit_type_str: str = raw_name[0:end_commit_type]
 
         try:
@@ -65,3 +65,8 @@ class Commit:
             raise InvalidCommit(CommitInvalidReason.NO_DESCRIPTION)
 
         self.description = raw_name[first_colon_index + 2:]
+
+        if any(c.isupper() for c in commit_type_str):
+            raise InvalidCommit(CommitInvalidReason.FOUND_UPPERCASE_IN_TYPE)
+        elif self.scope and any(c.isupper() for c in self.scope):
+            raise InvalidCommit(CommitInvalidReason.FOUND_UPPERCASE_IN_SCOPE)
