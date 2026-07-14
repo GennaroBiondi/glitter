@@ -53,20 +53,20 @@ class Commit:
         except ValueError:
             raise InvalidCommit(CommitInvalidReason.NO_TYPE)
 
+        if any(c.isupper() for c in commit_type_str):
+            raise InvalidCommit(CommitInvalidReason.FOUND_UPPERCASE_IN_TYPE)
+
         begin_scope_index: int = raw_name.find('(')
         end_scope_index: int = raw_name.find(')')
 
-        if (begin_scope_index and end_scope_index):
+        if begin_scope_index != -1 and end_scope_index != -1:
             self.scope = raw_name[begin_scope_index + 1:end_scope_index]
+            if any(c.isupper() for c in self.scope):
+                raise InvalidCommit(CommitInvalidReason.FOUND_UPPERCASE_IN_SCOPE)
 
         first_colon_index: int = raw_name.find(': ')
 
-        if not first_colon_index:
+        if first_colon_index == -1:
             raise InvalidCommit(CommitInvalidReason.NO_DESCRIPTION)
 
         self.description = raw_name[first_colon_index + 2:]
-
-        if any(c.isupper() for c in commit_type_str):
-            raise InvalidCommit(CommitInvalidReason.FOUND_UPPERCASE_IN_TYPE)
-        elif self.scope and any(c.isupper() for c in self.scope):
-            raise InvalidCommit(CommitInvalidReason.FOUND_UPPERCASE_IN_SCOPE)
