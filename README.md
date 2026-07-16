@@ -1,5 +1,9 @@
 # Glitter
 
+> [!WARNING]
+> **Deprecated** — This project is no longer maintained.
+Use the better [gitte-rs](https://github.com/GennaroBiondi/gitte-rs) instead.
+
 A simple Python CLI tool that validates Git commit messages and branch names against the [Conventional Commits](https://www.conventionalcommits.org/) and [Conventional Branch](https://conventional-branch.github.io/) specifications.
 
 ## Install
